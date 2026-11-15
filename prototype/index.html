@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>(заголовок страницы)</title>
+  <meta name="description" content="(текст)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Oswald:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a class="logo" href="index.html" aria-label="(ссылка)">
+        <span class="logo__mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="2.6"></circle>
+            <circle cx="6" cy="18" r="2.6"></circle>
+            <path d="M8.4 7.6 20 18M8.4 16.4 20 6"></path>
+          </svg>
+        </span>
+        <span class="logo__text">(заголовок)<span class="logo__sub">(заголовок)</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="primary-nav" aria-label="Основная навигация">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="index.html" aria-current="page">(ссылка)</a></li>
+          <li><a class="nav__link" href="catalog.html">(ссылка)</a></li>
+          <li><a class="nav__link" href="about.html">(ссылка)</a></li>
+          <li><a class="nav__link" href="contacts.html">(ссылка)</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <a class="header__phone" href="tel:+74952107707">(телефон)</a>
+        <a class="btn btn--gold btn--sm" href="contacts.html#booking">(кнопка)</a>
+        <button class="burger" type="button" aria-label="(кнопка)" aria-expanded="false" aria-controls="primary-nav">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container hero__inner">
+        <div>
+          <p class="eyebrow">(текст)</p>
+          <h1 class="hero__title">(заголовок)<span class="gold">(текст)</span></h1>
+          <p class="hero__text">(текст)</p>
+          <div class="hero__actions">
+            <a class="btn btn--gold" href="contacts.html#booking">(кнопка)</a>
+            <a class="btn btn--outline" href="catalog.html">(кнопка)</a>
+          </div>
+
+          <div class="hero__meta">
+            <span class="hero__meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"></circle>
+                <path d="M12 7.5V12l3 2"></path>
+              </svg>
+              <span class="hero__meta-strong">(текст)</span>(текст)</span>
+            <span class="hero__meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"></path>
+                <circle cx="12" cy="10" r="2.6"></circle>
+              </svg>(текст)</span>
+            <span class="hero__meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z"></path>
+              </svg>
+              <span class="hero__meta-strong">(текст)</span>(текст)</span>
+          </div>
+        </div>
+
+        <figure class="hero__figure">
+          <img src="images/hero.svg" width="1200" height="800" alt="(описание)">
+          <figcaption class="hero__caption">
+            <span>(текст)</span>(текст)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="strip">
+      <div class="container strip__inner">
+        <div class="strip__item">
+          <span class="strip__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="3.6"></circle>
+              <path d="M5 20a7 7 0 0 1 14 0"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="strip__title">(заголовок)</p>
+            <p class="strip__text">(текст)</p>
+          </div>
+        </div>
+
+        <div class="strip__item">
+          <span class="strip__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 16c4-1 6-4 6.5-8M20 16c-4-1-6-4-6.5-8"></path>
+              <path d="M3 20h18"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="strip__title">(заголовок)</p>
+            <p class="strip__text">(текст)</p>
+          </div>
+        </div>
+
+        <div class="strip__item">
+          <span class="strip__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"></path>
+              <path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2"></path>
+              <path d="M7 3v3M10 3v3M13 3v3"></path>
+            </svg>
+          </span>
+          <div>
+            <p class="strip__title">(заголовок)</p>
+            <p class="strip__text">(текст)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <div class="section__head-text">
+            <p class="eyebrow">(текст)</p>
+            <h2 class="section__title">(заголовок)</h2>
+            <p class="section__text">(текст)</p>
+          </div>
+          <a class="link-more" href="catalog.html">(ссылка)</a>
+        </div>
+
+        <div class="services">
+          <article class="service">
+            <div class="service__media">
+              <img src="images/service-haircut.svg" width="1200" height="800" alt="(описание)">
+            </div>
+            <div class="service__body">
+              <h3 class="service__title">(заголовок)<span class="service__price">(значение)</span>
+              </h3>
+              <p class="service__text">(текст)</p>
+              <div class="service__meta">
+                <span class="tag tag--gold">(текст)</span>
+                <span class="tag">(текст)</span>
+              </div>
+              <a class="link-more" href="item.html">(ссылка)</a>
+            </div>
+          </article>
+
+          <article class="service">
+            <div class="service__media">
+              <img src="images/service-beard.svg" width="1200" height="800" alt="(описание)">
+            </div>
+            <div class="service__body">
+              <h3 class="service__title">(заголовок)<span class="service__price">(значение)</span>
+              </h3>
+              <p class="service__text">(текст)</p>
+              <div class="service__meta">
+                <span class="tag tag--gold">(текст)</span>
+                <span class="tag">(текст)</span>
+              </div>
+              <a class="link-more" href="item.html">(ссылка)</a>
+            </div>
+          </article>
+
+          <article class="service">
+            <div class="service__media">
+              <img src="images/service-complex.svg" width="1200" height="800" alt="(описание)">
+            </div>
+            <div class="service__body">
+              <h3 class="service__title">(заголовок)<span class="service__price">(значение)</span>
+              </h3>
+              <p class="service__text">(текст)</p>
+              <div class="service__meta">
+                <span class="tag tag--gold">(текст)</span>
+                <span class="tag">(текст)</span>
+              </div>
+              <a class="link-more" href="item.html">(ссылка)</a>
+            </div>
+          </article>
+
+          <article class="service">
+            <div class="service__media">
+              <img src="images/service-care.svg" width="1200" height="800" alt="(описание)">
+            </div>
+            <div class="service__body">
+              <h3 class="service__title">(заголовок)<span class="service__price">(значение)</span>
+              </h3>
+              <p class="service__text">(текст)</p>
+              <div class="service__meta">
+                <span class="tag tag--gold">(текст)</span>
+                <span class="tag">(текст)</span>
+              </div>
+              <a class="link-more" href="item.html">(ссылка)</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section__head">
+          <div class="section__head-text">
+            <p class="eyebrow">(текст)</p>
+            <h2 class="section__title">(заголовок)</h2>
+            <p class="section__text">(текст)</p>
+          </div>
+          <a class="link-more" href="about.html">(ссылка)</a>
+        </div>
+
+        <div class="masters">
+          <article class="master">
+            <div class="master__media">
+              <img src="images/master-1.svg" width="600" height="600" alt="(описание)">
+              <span class="master__exp">(текст)</span>
+            </div>
+            <div class="master__body">
+              <h3 class="master__name">(заголовок)</h3>
+              <p class="master__role">(текст)</p>
+              <p class="master__text">(текст)</p>
+            </div>
+          </article>
+
+          <article class="master">
+            <div class="master__media">
+              <img src="images/master-2.svg" width="600" height="600" alt="(описание)">
+              <span class="master__exp">(текст)</span>
+            </div>
+            <div class="master__body">
+              <h3 class="master__name">(заголовок)</h3>
+              <p class="master__role">(текст)</p>
+              <p class="master__text">(текст)</p>
+            </div>
+          </article>
+
+          <article class="master">
+            <div class="master__media">
+              <img src="images/master-3.svg" width="600" height="600" alt="(описание)">
+              <span class="master__exp">(текст)</span>
+            </div>
+            <div class="master__body">
+              <h3 class="master__name">(заголовок)</h3>
+              <p class="master__role">(текст)</p>
+              <p class="master__text">(текст)</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__head">
+          <div class="section__head-text">
+            <p class="eyebrow">(текст)</p>
+            <h2 class="section__title">(заголовок)</h2>
+            <p class="section__text">(текст)</p>
+          </div>
+        </div>
+
+        <div class="ba-grid">
+          <div class="ba">
+            <div class="ba__item">
+              <img src="images/before-1.svg" width="900" height="700" alt="(описание)">
+              <span class="ba__label">(текст)</span>
+            </div>
+            <div class="ba__item ba__item--after">
+              <img src="images/after-1.svg" width="900" height="700" alt="(описание)">
+              <span class="ba__label">(текст)</span>
+            </div>
+          </div>
+
+          <div class="ba">
+            <div class="ba__item">
+              <img src="images/before-2.svg" width="900" height="700" alt="(описание)">
+              <span class="ba__label">(текст)</span>
+            </div>
+            <div class="ba__item ba__item--after">
+              <img src="images/after-2.svg" width="900" height="700" alt="(описание)">
+              <span class="ba__label">(текст)</span>
+            </div>
+          </div>
+
+          <div class="ba">
+            <div class="ba__item">
+              <img src="images/before-3.svg" width="900" height="700" alt="(описание)">
+              <span class="ba__label">(текст)</span>
+            </div>
+            <div class="ba__item ba__item--after">
+              <img src="images/after-3.svg" width="900" height="700" alt="(описание)">
+              <span class="ba__label">(текст)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--soft">
+      <div class="container">
+        <div class="section__head">
+          <div class="section__head-text">
+            <p class="eyebrow">(текст)</p>
+            <h2 class="section__title">(заголовок)</h2>
+          </div>
+        </div>
+
+        <div class="reviews">
+          <article class="review">
+            <p class="review__stars" aria-label="Оценка 5 из 5">(текст)</p>
+            <p class="review__text">(текст)</p>
+            <div class="review__author">
+              <span class="review__avatar" aria-hidden="true">(текст)</span>
+              <div>
+                <p class="review__name">(текст)</p>
+                <p class="review__role">(текст)</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="review">
+            <p class="review__stars" aria-label="Оценка 5 из 5">(текст)</p>
+            <p class="review__text">(текст)</p>
+            <div class="review__author">
+              <span class="review__avatar" aria-hidden="true">(текст)</span>
+              <div>
+                <p class="review__name">(текст)</p>
+                <p class="review__role">(текст)</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="review">
+            <p class="review__stars" aria-label="Оценка 5 из 5">(текст)</p>
+            <p class="review__text">(текст)</p>
+            <div class="review__author">
+              <span class="review__avatar" aria-hidden="true">(текст)</span>
+              <div>
+                <p class="review__name">(текст)</p>
+                <p class="review__role">(текст)</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta">
+          <div>
+            <h2 class="cta__title">(заголовок)</h2>
+            <p class="cta__text">(текст)</p>
+          </div>
+          <div class="cta__actions">
+            <a class="btn btn--gold" href="contacts.html#booking">(кнопка)</a>
+            <a class="btn btn--outline" href="tel:+74952107707">(кнопка)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__top">
+        <div>
+          <a class="logo" href="index.html" aria-label="(ссылка)">
+            <span class="logo__mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="2.6"></circle>
+                <circle cx="6" cy="18" r="2.6"></circle>
+                <path d="M8.4 7.6 20 18M8.4 16.4 20 6"></path>
+              </svg>
+            </span>
+            <span class="logo__text">(заголовок)<span class="logo__sub">(заголовок)</span>
+            </span>
+          </a>
+          <p class="footer__about">(текст)</p>
+        </div>
+
+        <div>
+          <h2 class="footer__title">(заголовок)</h2>
+          <ul class="footer__list">
+            <li><a href="index.html">(ссылка)</a></li>
+            <li><a href="catalog.html">(ссылка)</a></li>
+            <li><a href="about.html">(ссылка)</a></li>
+            <li><a href="contacts.html">(ссылка)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer__title">(заголовок)</h2>
+          <ul class="footer__list">
+            <li><a href="item.html">(ссылка)</a></li>
+            <li><a href="catalog.html">(ссылка)</a></li>
+            <li><a href="item.html">(ссылка)</a></li>
+            <li><a href="catalog.html">(ссылка)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer__title">(заголовок)</h2>
+          <ul class="footer__list">
+            <li><a href="tel:+74952107707">(телефон)</a></li>
+            <li><a href="mailto:hello@choptop.bar">(почта)</a></li>
+            <li><span>(текст)</span></li>
+            <li><span>(текст)</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <div class="footer__socials">
+          <a class="footer__social" href="#" aria-label="(ссылка)">(ссылка)</a>
+          <a class="footer__social" href="#" aria-label="(ссылка)">(ссылка)</a>
+          <a class="footer__social" href="#" aria-label="(ссылка)">(ссылка)</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
