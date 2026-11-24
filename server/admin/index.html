@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Админка — Чоп-Топ</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #12100e;
+    --panel: #1b1815;
+    --panel-2: #211d18;
+    --line: #302a23;
+    --line-strong: #453b30;
+    --gold: #d2a94f;
+    --gold-deep: #b58a2e;
+    --text: #f0e9dc;
+    --muted: #a79b88;
+    --green: #58b382;
+    --red: #d46f60;
+    --blue: #7fa3cf;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(900px 500px at 80% -10%, rgba(210,169,79,.08), transparent 65%), var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--gold); }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .error { color: var(--red); }
+  .small { font-size: 12px; }
+
+  /* Вход */
+  .login-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .login-card {
+    width: 100%;
+    max-width: 380px;
+    padding: 34px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: 0 30px 80px rgba(0,0,0,.35);
+  }
+  .brand {
+    font-family: "Arial Narrow", "Segoe UI", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .18em;
+  }
+  .brand span {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+  }
+  .login-card form { display: grid; gap: 14px; margin-top: 28px; }
+  .login-card label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+  .login-hint { margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+  /* Оболочка */
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    width: 235px;
+    min-height: 100vh;
+    padding: 26px 18px;
+    border-right: 1px solid var(--line);
+    background: rgba(20,17,14,.75);
+    backdrop-filter: blur(10px);
+  }
+  .sidebar nav { display: grid; gap: 4px; }
+  .sidebar nav button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    text-align: left;
+    transition: .16s ease;
+  }
+  .sidebar nav button:hover { color: var(--text); background: rgba(255,255,255,.03); }
+  .sidebar nav button.active {
+    border-color: rgba(210,169,79,.25);
+    background: rgba(210,169,79,.1);
+    color: var(--gold);
+  }
+  .sidebar nav button .badge {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(212,111,96,.2);
+    color: var(--red);
+    font-size: 11px;
+    text-align: center;
+  }
+  .sidebar__foot { display: grid; gap: 8px; margin-top: auto; padding-top: 20px; border-top: 1px solid var(--line); }
+  .sidebar__foot a, .sidebar__foot button {
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: left;
+    text-decoration: none;
+  }
+  .sidebar__foot a:hover, .sidebar__foot button:hover { color: var(--gold); border-color: var(--line); }
+
+  .main { flex: 1; min-width: 0; padding: 26px 30px 60px; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .topbar h1 { margin: 0; font-size: 26px; letter-spacing: .01em; }
+  .topbar p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+
+  /* Элементы */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    transition: .16s ease;
+  }
+  .btn:hover { border-color: var(--gold); color: var(--gold); }
+  .btn--gold { border-color: var(--gold); background: var(--gold); color: #1a140b; font-weight: 600; }
+  .btn--gold:hover { background: var(--gold-deep); border-color: var(--gold-deep); color: #1a140b; }
+  .btn--danger { color: var(--red); border-color: rgba(212,111,96,.35); }
+  .btn--danger:hover { color: #fff; background: rgba(212,111,96,.25); border-color: var(--red); }
+  .btn--sm { padding: 6px 10px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: #17140f;
+    color: var(--text);
+    font-size: 14px;
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(210,169,79,.12);
+  }
+  .textarea { min-height: 92px; resize: vertical; }
+  .select option { background: #17140f; }
+  input[type="date"], input[type="time"] { color-scheme: dark; }
+  label.field-label { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .stat-card { padding: 20px; }
+  .stat-card__value { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .stat-card__label { margin-top: 6px; color: var(--muted); font-size: 12px; }
+  .stat-card--gold .stat-card__value { color: var(--gold); }
+  .stat-card--green .stat-card__value { color: var(--green); }
+  .stat-card--red .stat-card__value { color: var(--red); }
+  .stat-card--blue .stat-card__value { color: var(--blue); }
+
+  .panel-section { margin-top: 22px; padding: 20px; }
+  .panel-section__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .panel-section__head h2 { margin: 0; font-size: 17px; }
+  .panel-section__head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 14px;
+  }
+  .toolbar .input, .toolbar .select { width: auto; min-width: 160px; }
+  .toolbar .grow { flex: 1; min-width: 200px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 13px; }
+  th { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: rgba(255,255,255,.018); }
+  td .sub { color: var(--muted); font-size: 12px; }
+  td .strong { font-weight: 600; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+  .row-actions button {
+    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    transition: .15s ease;
+  }
+  .row-actions button:hover { color: var(--gold); border-color: var(--gold); }
+  .row-actions button.danger:hover { color: var(--red); border-color: var(--red); }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .status--new { background: rgba(210,169,79,.13); color: var(--gold); }
+  .status--confirmed { background: rgba(88,179,130,.13); color: var(--green); }
+  .status--completed { background: rgba(127,163,207,.13); color: var(--blue); }
+  .status--cancelled { background: rgba(212,111,96,.13); color: var(--red); }
+  .status--off { background: rgba(167,155,136,.13); color: var(--muted); }
+
+  .thumb {
+    width: 54px;
+    height: 40px;
+    border-radius: 7px;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+  }
+
+  .empty-state {
+    padding: 34px 20px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .messages { display: grid; gap: 12px; }
+  .message-card { padding: 16px 18px; }
+  .message-card--unread { border-color: rgba(210,169,79,.4); background: rgba(210,169,79,.05); }
+  .message-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .message-card__name { font-weight: 600; }
+  .message-card__contact { color: var(--gold); font-size: 12px; }
+  .message-card__text { margin: 10px 0 12px; font-size: 14px; white-space: pre-wrap; }
+  .message-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+
+  .dashboard-columns { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 16px; margin-top: 16px; }
+  .dashboard-list { display: grid; gap: 8px; }
+  .dashboard-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .dashboard-item:last-child { border-bottom: 0; }
+  .dashboard-item__time { color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dashboard-item__main { flex: 1; min-width: 0; }
+  .dashboard-item__main p { margin: 0; }
+  .dashboard-item__main .sub { color: var(--muted); font-size: 12px; }
+
+  /* Модалка */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    background: rgba(5,4,3,.7);
+    backdrop-filter: blur(4px);
+  }
+  .modal__dialog {
+    width: 100%;
+    max-width: 620px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: 0 30px 90px rgba(0,0,0,.5);
+  }
+  .modal__head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    z-index: 1;
+  }
+  .modal__head h2 { margin: 0; font-size: 18px; }
+  .modal__close { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; }
+  .modal__close:hover { color: var(--text); border-color: var(--line-strong); }
+  .modal__body { padding: 22px; }
+  .modal-form { display: grid; gap: 14px; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .form-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-top: 6px; }
+  .form-error { margin: 0; padding: 9px 12px; border: 1px solid rgba(212,111,96,.35); border-radius: 8px; background: rgba(212,111,96,.1); color: var(--red); font-size: 12px; }
+  .checkbox { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
+  .checkbox input { width: 16px; height: 16px; accent-color: var(--gold); }
+
+  .toast {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 200;
+    max-width: 360px;
+    padding: 13px 18px;
+    border: 1px solid rgba(88,179,130,.4);
+    border-radius: 10px;
+    background: #1b2a21;
+    color: #b9e6cd;
+    box-shadow: 0 18px 50px rgba(0,0,0,.4);
+    font-size: 13px;
+    transform: translateY(16px);
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s ease;
+  }
+  .toast.is-visible { transform: translateY(0); opacity: 1; }
+  .toast--error { border-color: rgba(212,111,96,.5); background: #2b1b18; color: #efb6ad; }
+
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-columns { grid-template-columns: minmax(0,1fr); }
+  }
+  @media (max-width: 800px) {
+    .app { flex-direction: column; }
+    .sidebar { position: static; width: 100%; min-height: 0; padding: 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .sidebar nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .sidebar nav button { flex: 0 0 auto; white-space: nowrap; }
+    .sidebar__foot { display: none; }
+    .main { padding: 20px 16px 48px; }
+    .topbar h1 { font-size: 22px; }
+    .form-grid, .form-grid--three { grid-template-columns: minmax(0,1fr); }
+    .toolbar .input, .toolbar .select { flex: 1; min-width: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="login" class="login-screen">
+  <div class="login-card">
+    <div class="brand">ЧОП-ТОП<span>админ-панель</span></div>
+    <form id="login-form">
+      <label>Логин
+        <input class="input" id="login-name" name="login" autocomplete="username" value="admin" required />
+      </label>
+      <label>Пароль
+        <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" value="admin123" required />
+      </label>
+      <button class="btn btn--gold" type="submit">Войти</button>
+      <p class="error small" id="login-error"></p>
+    </form>
+    <p class="login-hint">Демо-доступ: <strong>admin</strong> / <strong>admin123</strong>. Смените пароль в разделе «Настройки».</p>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">ЧОП-ТОП<span>админ-панель</span></div>
+    <nav id="tabs">
+      <button type="button" data-tab="dashboard" class="active">Сводка</button>
+      <button type="button" data-tab="bookings">Записи <span class="badge hidden" id="badge-bookings">0</span></button>
+      <button type="button" data-tab="clients">Клиенты</button>
+      <button type="button" data-tab="services">Услуги</button>
+      <button type="button" data-tab="masters">Мастера</button>
+      <button type="button" data-tab="messages">Сообщения <span class="badge hidden" id="badge-messages">0</span></button>
+      <button type="button" data-tab="settings">Настройки</button>
+    </nav>
+    <div class="sidebar__foot">
+      <a href="/" target="_blank" rel="noreferrer">Открыть сайт ↗</a>
+      <button type="button" id="logout">Выйти</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">Сводка</h1>
+        <p id="page-subtitle"></p>
+      </div>
+      <div class="top-actions" id="top-actions"></div>
+    </header>
+    <section id="view"></section>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden" aria-hidden="true">
+  <div class="modal__dialog" role="dialog" aria-modal="true">
+    <div class="modal__head">
+      <h2 id="modal-title"></h2>
+      <button type="button" class="modal__close" id="modal-close" aria-label="Закрыть">×</button>
+    </div>
+    <div class="modal__body" id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const state = {
+    tab: "dashboard",
+    admin: null,
+    stats: null,
+    bookings: [],
+    services: [],
+    masters: [],
+    clients: [],
+    messages: [],
+    filters: { status: "", date: "", query: "" },
+  };
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+  const loginScreen = $("#login");
+  const appScreen = $("#app");
+  const view = $("#view");
+  const pageTitle = $("#page-title");
+  const pageSubtitle = $("#page-subtitle");
+  const topActions = $("#top-actions");
+  const modal = $("#modal");
+  const modalTitle = $("#modal-title");
+  const modalBody = $("#modal-body");
+  const toast = $("#toast");
+
+  /* ------------------------------------------------------------------ */
+  /* Утилиты                                                            */
+  /* ------------------------------------------------------------------ */
+
+  const esc = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[char]));
+
+  const statusLabels = {
+    new: "Новая",
+    confirmed: "Подтверждена",
+    completed: "Завершена",
+    cancelled: "Отменена",
+  };
+
+  const statusBadge = (status) =>
+    `<span class="status status--${esc(status)}">${esc(statusLabels[status] || status)}</span>`;
+
+  const money = (value) => `${Number(value || 0).toLocaleString("ru-RU")} ₽`;
+
+  const todayISO = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  };
+
+  const formatDate = (value) => {
+    if (!value) return "—";
+    const date = new Date(`${value}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
+  };
+
+  const formatDateShort = (value) => {
+    if (!value) return "—";
+    const date = new Date(`${value}T12:00:00`);
+    if (Number.isNaN(date.getTime())) return value;
+    return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "short" }).format(date).replace(".", "");
+  };
+
+  let toastTimer = null;
+  function showToast(message, type = "ok") {
+    toast.textContent = message;
+    toast.className = `toast is-visible${type === "error" ? " toast--error" : ""}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.className = "toast";
+    }, 3200);
+  }
+
+  async function request(path, { method = "GET", body } = {}) {
+    let response;
+    try {
+      response = await fetch(`/api/admin${path}`, {
+        method,
+        credentials: "same-origin",
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new Error("Сервер недоступен");
+    }
+    if (response.status === 401) {
+      showLogin();
+      throw new Error("Нужно войти в админку");
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Ошибка ${response.status}`);
+    return data;
+  }
+
+  function showLogin() {
+    appScreen.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
+    state.admin = null;
+  }
+
+  function showApp() {
+    loginScreen.classList.add("hidden");
+    appScreen.classList.remove("hidden");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Загрузка данных                                                    */
+  /* ------------------------------------------------------------------ */
+
+  async function loadAll() {
+    const [stats, bookings, services, masters, clients, messages] = await Promise.all([
+      request("/stats"),
+      request("/bookings"),
+      request("/services"),
+      request("/masters"),
+      request("/clients"),
+      request("/messages"),
+    ]);
+    state.stats = stats;
+    state.bookings = bookings;
+    state.services = services;
+    state.masters = masters;
+    state.clients = clients;
+    state.messages = messages;
+    updateBadges();
+    render();
+  }
+
+  async function loadBookings() {
+    state.bookings = await request("/bookings");
+    updateBadges();
+  }
+
+  function updateBadges() {
+    const newCount = state.bookings.filter((booking) => booking.status === "new").length;
+    const unread = state.messages.filter((message) => !message.isRead).length;
+    const bookingBadge = $("#badge-bookings");
+    const messageBadge = $("#badge-messages");
+    bookingBadge.textContent = String(newCount);
+    bookingBadge.classList.toggle("hidden", newCount === 0);
+    messageBadge.textContent = String(unread);
+    messageBadge.classList.toggle("hidden", unread === 0);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Модальное окно                                                     */
+  /* ------------------------------------------------------------------ */
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    modal.classList.remove("hidden");
+    modal.setAttribute("aria-hidden", "false");
+    const firstInput = modalBody.querySelector("input, select, textarea");
+    if (firstInput) setTimeout(() => firstInput.focus(), 40);
+  }
+
+  function closeModal() {
+    modal.classList.add("hidden");
+    modal.setAttribute("aria-hidden", "true");
+    modalBody.innerHTML = "";
+  }
+
+  function modalError(message) {
+    let box = $(".form-error", modalBody);
+    if (!box) {
+      box = document.createElement("p");
+      box.className = "form-error";
+      const form = $("form", modalBody);
+      if (form) form.prepend(box);
+      else modalBody.prepend(box);
+    }
+    box.textContent = message;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Рендер: общий                                                      */
+  /* ------------------------------------------------------------------ */
+
+  const titles = {
+    dashboard: ["Сводка", "Что происходит в барбершопе прямо сейчас"],
+    bookings: ["Записи", "Подтверждайте, переносите и закрывайте визиты"],
+    clients: ["Клиенты", "Аккаунты, визиты и уровни лояльности"],
+    services: ["Услуги", "Каталог, цены и длительность"],
+    masters: ["Мастера", "Смены, профили и видимость на сайте"],
+    messages: ["Сообщения", "Обратная связь с сайта"],
+    settings: ["Настройки", "Доступ и сервисная информация"],
+  };
+
+  function render() {
+    const [title, subtitle] = titles[state.tab] || titles.dashboard;
+    pageTitle.textContent = title;
+    pageSubtitle.textContent = subtitle;
+    $$("#tabs button").forEach((button) => {
+      button.classList.toggle("active", button.dataset.tab === state.tab);
+    });
+
+    topActions.innerHTML = "";
+    if (state.tab === "dashboard") {
+      topActions.innerHTML = `<button class="btn" type="button" id="refresh-all">Обновить</button>`;
+      $("#refresh-all").addEventListener("click", () => loadAll().then(() => showToast("Данные обновлены")).catch((error) => showToast(error.message, "error")));
+    }
+    if (state.tab === "bookings") {
+      topActions.innerHTML = `<button class="btn btn--gold" type="button" id="new-booking">Новая запись</button>`;
+      $("#new-booking").addEventListener("click", () => bookingModal(null));
+    }
+    if (state.tab === "services") {
+      topActions.innerHTML = `<button class="btn btn--gold" type="button" id="new-service">Добавить услугу</button>`;
+      $("#new-service").addEventListener("click", () => serviceModal(null));
+    }
+    if (state.tab === "masters") {
+      topActions.innerHTML = `<button class="btn btn--gold" type="button" id="new-master">Добавить мастера</button>`;
+      $("#new-master").addEventListener("click", () => masterModal(null));
+    }
+
+    // Перерисовываем список записей с учётом фильтров
+    view.innerHTML = "";
+    if (state.tab === "dashboard") renderDashboard();
+    if (state.tab === "bookings") renderBookings();
+    if (state.tab === "clients") renderClients();
+    if (state.tab === "services") renderServices();
+    if (state.tab === "masters") renderMasters();
+    if (state.tab === "messages") renderMessages();
+    if (state.tab === "settings") renderSettings();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Сводка                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function renderDashboard() {
+    const stats = state.stats || { bookings: {}, messages: {} };
+    const bookings = stats.bookings || {};
+    const today = todayISO();
+    const todayList = state.bookings
+      .filter((booking) => booking.visitDate === today && booking.status !== "cancelled")
+      .sort((a, b) => a.visitTime.localeCompare(b.visitTime));
+    const upcoming = state.bookings
+      .filter((booking) => booking.visitDate > today && ["new", "confirmed"].includes(booking.status))
+      .sort((a, b) => `${a.visitDate} ${a.visitTime}`.localeCompare(`${b.visitDate} ${b.visitTime}`))
+      .slice(0, 7);
+
+    view.innerHTML = `
+      <div class="stats-grid">
+        <div class="card stat-card stat-card--gold"><div class="stat-card__value">${bookings.today || 0}</div><div class="stat-card__label">визитов сегодня</div></div>
+        <div class="card stat-card stat-card--green"><div class="stat-card__value">${bookings.upcoming || 0}</div><div class="stat-card__label">предстоящих записей</div></div>
+        <div class="card stat-card stat-card--red"><div class="stat-card__value">${bookings.new || 0}</div><div class="stat-card__label">новых, ждут подтверждения</div></div>
+        <div class="card stat-card stat-card--blue"><div class="stat-card__value">${money(stats.revenue)}</div><div class="stat-card__label">выручка по завершённым</div></div>
+        <div class="card stat-card"><div class="stat-card__value">${stats.clients || 0}</div><div class="stat-card__label">клиентов в базе</div></div>
+        <div class="card stat-card"><div class="stat-card__value">${stats.services || 0}</div><div class="stat-card__label">активных услуг</div></div>
+        <div class="card stat-card"><div class="stat-card__value">${stats.masters || 0}</div><div class="stat-card__label">активных мастеров</div></div>
+        <div class="card stat-card"><div class="stat-card__value">${(stats.messages && stats.messages.unread) || 0}</div><div class="stat-card__label">непрочитанных сообщений</div></div>
+      </div>
+
+      <div class="dashboard-columns">
+        <div class="card panel-section">
+          <div class="panel-section__head"><div><h2>Сегодня, ${formatDate(today)}</h2><p>${todayList.length ? "Записи в порядке времени" : "На сегодня записей нет"}</p></div></div>
+          <div class="dashboard-list">
+            ${todayList.length ? todayList.map((booking) => `
+              <div class="dashboard-item">
+                <span class="dashboard-item__time">${esc(booking.visitTime)}</span>
+                <div class="dashboard-item__main">
+                  <p>${esc(booking.name)} · ${esc(booking.serviceTitle)}</p>
+                  <p class="sub">${esc(booking.masterName)} · ${money(booking.price)}</p>
+                </div>
+                ${statusBadge(booking.status)}
+              </div>
+            `).join("") : `<div class="empty-state">Свободный день. Можно заняться каталогом.</div>`}
+          </div>
+        </div>
+
+        <div class="card panel-section">
+          <div class="panel-section__head"><div><h2>Ближайшие</h2><p>Следующие записи после сегодня</p></div></div>
+          <div class="dashboard-list">
+            ${upcoming.length ? upcoming.map((booking) => `
+              <div class="dashboard-item">
+                <span class="dashboard-item__time">${formatDateShort(booking.visitDate)} ${esc(booking.visitTime)}</span>
+                <div class="dashboard-item__main">
+                  <p>${esc(booking.name)}</p>
+                  <p class="sub">${esc(booking.serviceTitle)} · ${esc(booking.masterName)}</p>
+                </div>
+                ${statusBadge(booking.status)}
+              </div>
+            `).join("") : `<div class="empty-state">Будущих записей пока нет.</div>`}
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel-section">
+        <div class="panel-section__head"><div><h2>Последние заявки</h2><p>Новые записи, которые ждут звонка</p></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Дата</th><th>Гость</th><th>Услуга</th><th>Мастер</th><th>Цена</th><th>Статус</th></tr></thead>
+            <tbody>
+              ${state.bookings.filter((booking) => booking.status === "new").slice(0, 8).map((booking) => `
+                <tr>
+                  <td>${formatDate(booking.visitDate)}<div class="sub">${esc(booking.visitTime)}</div></td>
+                  <td><span class="strong">${esc(booking.name)}</span><div class="sub">${esc(booking.phone)}</div></td>
+                  <td>${esc(booking.serviceTitle)}</td>
+                  <td>${esc(booking.masterName)}</td>
+                  <td>${money(booking.price)}</td>
+                  <td>${statusBadge(booking.status)}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="6"><div class="empty-state">Новых заявок нет.</div></td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Записи                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function filteredBookings() {
+    const { status, date, query } = state.filters;
+    const needle = query.trim().toLowerCase();
+    const digits = query.replace(/\D/g, "");
+    return state.bookings.filter((booking) => {
+      if (status && booking.status !== status) return false;
+      if (date && booking.visitDate !== date) return false;
+      if (needle) {
+        const matchesName = booking.name.toLowerCase().includes(needle);
+        const matchesPhone = digits ? booking.phone.replace(/\D/g, "").includes(digits) : false;
+        if (!matchesName && !matchesPhone) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderBookings() {
+    const list = filteredBookings();
+    view.innerHTML = `
+      <div class="card toolbar">
+        <select class="select" id="filter-status">
+          <option value="">Все статусы</option>
+          ${["new", "confirmed", "completed", "cancelled"].map((status) => `<option value="${status}"${state.filters.status === status ? " selected" : ""}>${statusLabels[status]}</option>`).join("")}
+        </select>
+        <input class="input" type="date" id="filter-date" value="${esc(state.filters.date)}" />
+        <input class="input grow" type="search" id="filter-query" placeholder="Имя или телефон" value="${esc(state.filters.query)}" />
+        <button class="btn" type="button" id="reset-filters">Сбросить</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Дата</th><th>Гость</th><th>Услуга</th><th>Мастер</th><th>Цена</th><th>Статус</th><th>Действия</th></tr></thead>
+            <tbody id="bookings-body">
+              ${list.length ? list.map((booking) => `
+                <tr data-id="${booking.id}">
+                  <td>${formatDate(booking.visitDate)}<div class="sub">${esc(booking.visitTime)} · ${booking.durationMinutes} мин</div></td>
+                  <td><span class="strong">${esc(booking.name)}</span><div class="sub">${esc(booking.phone)}${booking.email ? ` · ${esc(booking.email)}` : ""}</div></td>
+                  <td>${esc(booking.serviceTitle)}${booking.comment ? `<div class="sub">${esc(booking.comment)}</div>` : ""}</td>
+                  <td>${esc(booking.masterName)}</td>
+                  <td>${money(booking.price)}</td>
+                  <td>${statusBadge(booking.status)}</td>
+                  <td>
+                    <div class="row-actions" data-id="${booking.id}">
+                      ${booking.status === "new" ? `<button type="button" data-action="confirmed">Подтвердить</button>` : ""}
+                      ${booking.status === "confirmed" ? `<button type="button" data-action="completed">Завершить</button>` : ""}
+                      ${["new", "confirmed"].includes(booking.status) ? `<button type="button" data-action="cancelled">Отменить</button>` : ""}
+                      <button type="button" data-action="edit">Изменить</button>
+                      <button type="button" data-action="delete" class="danger">Удалить</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="7"><div class="empty-state">По фильтрам ничего не найдено.</div></td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    $("#filter-status").addEventListener("change", (event) => {
+      state.filters.status = event.target.value;
+      renderBookings();
+    });
+    $("#filter-date").addEventListener("change", (event) => {
+      state.filters.date = event.target.value;
+      renderBookings();
+    });
+    let queryTimer = null;
+    $("#filter-query").addEventListener("input", (event) => {
+      clearTimeout(queryTimer);
+      const value = event.target.value;
+      queryTimer = setTimeout(() => {
+        state.filters.query = value;
+        renderBookings();
+        const input = $("#filter-query");
+        if (input) {
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        }
+      }, 220);
+    });
+    $("#reset-filters").addEventListener("click", () => {
+      state.filters = { status: "", date: "", query: "" };
+      renderBookings();
+    });
+
+    $$("#bookings-body [data-action]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const id = Number(button.closest(".row-actions").dataset.id);
+        const booking = state.bookings.find((item) => item.id === id);
+        if (!booking) return;
+        const action = button.dataset.action;
+        if (action === "edit") return bookingModal(booking);
+        if (action === "delete") {
+          if (!window.confirm(`Удалить запись ${booking.name} на ${formatDate(booking.visitDate)}?`)) return;
+          try {
+            await request(`/bookings/${id}`, { method: "DELETE" });
+            showToast("Запись удалена");
+            await loadAll();
+          } catch (error) {
+            showToast(error.message, "error");
+          }
+          return;
+        }
+        try {
+          await request(`/bookings/${id}`, { method: "PATCH", body: { status: action } });
+          showToast(`Статус: ${statusLabels[action]}`);
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+  }
+
+  function bookingModal(booking) {
+    const editing = Boolean(booking);
+    const today = todayISO();
+    const serviceOptions = state.services
+      .filter((service) => service.isActive)
+      .map((service) => `<option value="${esc(service.slug)}"${booking && booking.serviceSlug === service.slug ? " selected" : ""}>${esc(service.title)} — ${money(service.price)}</option>`)
+      .join("");
+    const masterOptions = state.masters
+      .map((master) => `<option value="${master.id}"${booking && Number(booking.masterId) === master.id ? " selected" : ""}>${esc(master.name)}</option>`)
+      .join("");
+
+    openModal(editing ? "Изменить запись" : "Новая запись", `
+      <form class="modal-form" id="booking-form">
+        ${editing ? "" : `
+          <div class="form-grid">
+            <label class="field-label">Имя<input class="input" name="name" required placeholder="Имя гостя" /></label>
+            <label class="field-label">Телефон<input class="input" name="phone" required placeholder="+7 (___) ___-__-__" /></label>
+          </div>
+          <div class="form-grid">
+            <label class="field-label">Почта<input class="input" name="email" type="email" placeholder="Необязательно" /></label>
+            <label class="field-label">Услуга<select class="select" name="service" required>${serviceOptions}</select></label>
+          </div>
+        `}
+        <div class="form-grid--three form-grid">
+          <label class="field-label">Дата<input class="input" name="visitDate" type="date" min="${today}" value="${esc(booking ? booking.visitDate : today)}" required /></label>
+          <label class="field-label">Время<input class="input" name="visitTime" type="time" step="1800" min="10:00" max="21:00" value="${esc(booking ? booking.visitTime : "12:00")}" required /></label>
+          <label class="field-label">Мастер<select class="select" name="master">${editing ? `<option value="">Любой свободный</option>` : `<option value="any">Любой свободный</option>`}${masterOptions}</select></label>
+        </div>
+        <div class="form-grid">
+          <label class="field-label">Статус<select class="select" name="status">
+            ${Object.entries(statusLabels).map(([value, label]) => `<option value="${value}"${booking && booking.status === value ? " selected" : ""}>${label}</option>`).join("")}
+          </select></label>
+          ${editing ? `<label class="field-label">Цена<input class="input" value="${money(booking.price)}" disabled /></label>` : `<div></div>`}
+        </div>
+        <label class="field-label">Комментарий<textarea class="textarea" name="comment" placeholder="Пожелания гостя">${esc(booking ? booking.comment : "")}</textarea></label>
+        <div class="modal-actions">
+          <button class="btn" type="button" id="modal-cancel">Отмена</button>
+          <button class="btn btn--gold" type="submit">${editing ? "Сохранить" : "Создать запись"}</button>
+        </div>
+      </form>
+    `);
+
+    $("#modal-cancel").addEventListener("click", closeModal);
+    $("#booking-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const payload = {
+        visitDate: String(data.get("visitDate") || ""),
+        visitTime: String(data.get("visitTime") || ""),
+        masterId: data.get("master") === "" ? null : data.get("master"),
+        status: String(data.get("status") || "new"),
+        comment: String(data.get("comment") || ""),
+      };
+      if (!editing) {
+        Object.assign(payload, {
+          name: String(data.get("name") || ""),
+          phone: String(data.get("phone") || ""),
+          email: String(data.get("email") || ""),
+          service: String(data.get("service") || ""),
+          master: String(data.get("master") || "any"),
+        });
+        if (payload.master === "") payload.master = "any";
+        delete payload.masterId;
+      }
+      try {
+        if (editing) {
+          await request(`/bookings/${booking.id}`, { method: "PATCH", body: payload });
+          showToast("Запись обновлена");
+        } else {
+          await request("/bookings", { method: "POST", body: payload });
+          showToast("Запись создана");
+        }
+        closeModal();
+        await loadAll();
+      } catch (error) {
+        modalError(error.message);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Клиенты                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function renderClients() {
+    view.innerHTML = `
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Клиент</th><th>Контакты</th><th>Визиты</th><th>Потрачено</th><th>Уровень</th><th>Последний визит</th><th>Действия</th></tr></thead>
+            <tbody>
+              ${state.clients.length ? state.clients.map((client) => `
+                <tr>
+                  <td><span class="strong">${esc(client.name)}</span><div class="sub">с ${formatDate(client.createdAt ? client.createdAt.slice(0, 10) : "")}</div></td>
+                  <td>${esc(client.phone)}<div class="sub">${esc(client.email || "почта не указана")}</div></td>
+                  <td>${client.visits}</td>
+                  <td>${money(client.spend)}</td>
+                  <td>${esc(client.loyalty ? client.loyalty.level : "—")}<div class="sub">${client.loyalty ? `−${client.loyalty.discount}%` : ""}</div></td>
+                  <td>${client.lastVisit ? formatDate(client.lastVisit) : "—"}</td>
+                  <td>
+                    <div class="row-actions">
+                      <button type="button" data-client-edit="${client.id}">Изменить</button>
+                      <button type="button" data-client-delete="${client.id}" class="danger">Удалить</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="7"><div class="empty-state">Клиентов пока нет.</div></td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    $$("[data-client-edit]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const client = state.clients.find((item) => item.id === Number(button.dataset.clientEdit));
+        if (client) clientModal(client);
+      });
+    });
+    $$("[data-client-delete]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const client = state.clients.find((item) => item.id === Number(button.dataset.clientDelete));
+        if (!client) return;
+        if (!window.confirm(`Удалить клиента ${client.name}? Записи останутся в истории, но отвяжутся от аккаунта.`)) return;
+        try {
+          await request(`/clients/${client.id}`, { method: "DELETE" });
+          showToast("Клиент удалён");
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+  }
+
+  function clientModal(client) {
+    openModal("Клиент", `
+      <form class="modal-form" id="client-form">
+        <div class="form-grid">
+          <label class="field-label">Имя<input class="input" name="name" value="${esc(client.name)}" required /></label>
+          <label class="field-label">Телефон<input class="input" name="phone" value="${esc(client.phone)}" required /></label>
+        </div>
+        <div class="form-grid">
+          <label class="field-label">Почта<input class="input" name="email" type="email" value="${esc(client.email)}" /></label>
+          <label class="field-label">День рождения<input class="input" name="birthday" type="date" value="${esc(client.birthday)}" /></label>
+        </div>
+        <label class="field-label">Заметки<textarea class="textarea" name="notes">${esc(client.notes)}</textarea></label>
+        <label class="field-label">Новый пароль (если нужно сбросить)<input class="input" name="password" type="text" placeholder="Оставьте пустым, чтобы не менять" /></label>
+        <div class="modal-actions">
+          <button class="btn" type="button" id="modal-cancel">Отмена</button>
+          <button class="btn btn--gold" type="submit">Сохранить</button>
+        </div>
+      </form>
+    `);
+    $("#modal-cancel").addEventListener("click", closeModal);
+    $("#client-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const payload = {
+        name: String(data.get("name") || ""),
+        phone: String(data.get("phone") || ""),
+        email: String(data.get("email") || ""),
+        birthday: String(data.get("birthday") || ""),
+        notes: String(data.get("notes") || ""),
+      };
+      const password = String(data.get("password") || "");
+      if (password) payload.password = password;
+      try {
+        await request(`/clients/${client.id}`, { method: "PATCH", body: payload });
+        showToast("Клиент обновлён");
+        closeModal();
+        await loadAll();
+      } catch (error) {
+        modalError(error.message);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Услуги                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function renderServices() {
+    view.innerHTML = `
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Фото</th><th>Услуга</th><th>Цена</th><th>Длительность</th><th>Порядок</th><th>Статус</th><th>Действия</th></tr></thead>
+            <tbody>
+              ${state.services.length ? state.services.map((service) => `
+                <tr>
+                  <td><img class="thumb" src="${esc(service.image || "/images/service-haircut.jpg")}" alt="" /></td>
+                  <td><span class="strong">${esc(service.title)}</span><div class="sub">${esc(service.slug)}${service.badge ? ` · ${esc(service.badge)}` : ""}</div></td>
+                  <td>${money(service.price)}</td>
+                  <td>${service.durationMinutes} мин</td>
+                  <td>${service.sort}</td>
+                  <td>${service.isActive ? `<span class="status status--confirmed">Активна</span>` : `<span class="status status--off">Скрыта</span>`}</td>
+                  <td>
+                    <div class="row-actions">
+                      <button type="button" data-service-edit="${service.id}">Изменить</button>
+                      <button type="button" data-service-toggle="${service.id}">${service.isActive ? "Скрыть" : "Показать"}</button>
+                      <button type="button" data-service-delete="${service.id}" class="danger">Удалить</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="7"><div class="empty-state">Каталог пуст.</div></td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    $$("[data-service-edit]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const service = state.services.find((item) => item.id === Number(button.dataset.serviceEdit));
+        if (service) serviceModal(service);
+      });
+    });
+    $$("[data-service-toggle]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const service = state.services.find((item) => item.id === Number(button.dataset.serviceToggle));
+        if (!service) return;
+        try {
+          await request(`/services/${service.id}`, { method: "PATCH", body: { isActive: !service.isActive } });
+          showToast(service.isActive ? "Услуга скрыта" : "Услуга опубликована");
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+    $$("[data-service-delete]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const service = state.services.find((item) => item.id === Number(button.dataset.serviceDelete));
+        if (!service) return;
+        if (!window.confirm(`Удалить услугу «${service.title}»?`)) return;
+        try {
+          await request(`/services/${service.id}`, { method: "DELETE" });
+          showToast("Услуга удалена");
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+  }
+
+  function serviceModal(service) {
+    const editing = Boolean(service);
+    openModal(editing ? "Изменить услугу" : "Новая услуга", `
+      <form class="modal-form" id="service-form">
+        <div class="form-grid">
+          <label class="field-label">Название<input class="input" name="title" value="${esc(service ? service.title : "")}" required /></label>
+          <label class="field-label">Slug<input class="input" name="slug" value="${esc(service ? service.slug : "")}" placeholder="Можно оставить пустым" /></label>
+        </div>
+        <div class="form-grid form-grid--three">
+          <label class="field-label">Цена, ₽<input class="input" name="price" type="number" min="0" step="100" value="${service ? service.price : 2500}" /></label>
+          <label class="field-label">Минут<input class="input" name="durationMinutes" type="number" min="10" step="5" value="${service ? service.durationMinutes : 60}" /></label>
+          <label class="field-label">Порядок<input class="input" name="sort" type="number" value="${service ? service.sort : state.services.length + 1}" /></label>
+        </div>
+        <div class="form-grid">
+          <label class="field-label">Бейдж<input class="input" name="badge" value="${esc(service ? service.badge : "")}" placeholder="Хит / Выгодно" /></label>
+          <label class="field-label">Картинка<input class="input" name="image" value="${esc(service ? service.image : "/images/service-haircut.jpg")}" /></label>
+        </div>
+        <label class="field-label">Короткое описание<input class="input" name="lead" value="${esc(service ? service.lead : "")}" /></label>
+        <label class="field-label">Полное описание<textarea class="textarea" name="description">${esc(service ? service.description : "")}</textarea></label>
+        <label class="field-label">Что входит (по одному пункту на строку)<textarea class="textarea" name="items">${esc(service ? service.items.join("\n") : "")}</textarea></label>
+        <label class="checkbox"><input type="checkbox" name="isActive" ${!service || service.isActive ? "checked" : ""} /> Показывать на сайте</label>
+        <div class="modal-actions">
+          <button class="btn" type="button" id="modal-cancel">Отмена</button>
+          <button class="btn btn--gold" type="submit">${editing ? "Сохранить" : "Создать"}</button>
+        </div>
+      </form>
+    `);
+    $("#modal-cancel").addEventListener("click", closeModal);
+    $("#service-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const payload = {
+        title: String(data.get("title") || ""),
+        slug: String(data.get("slug") || ""),
+        price: Number(data.get("price") || 0),
+        durationMinutes: Number(data.get("durationMinutes") || 60),
+        sort: Number(data.get("sort") || 0),
+        badge: String(data.get("badge") || ""),
+        image: String(data.get("image") || ""),
+        lead: String(data.get("lead") || ""),
+        description: String(data.get("description") || ""),
+        items: String(data.get("items") || "").split(/\r?\n/).map((item) => item.trim()).filter(Boolean),
+        isActive: data.get("isActive") === "on",
+      };
+      try {
+        if (editing) {
+          await request(`/services/${service.id}`, { method: "PATCH", body: payload });
+          showToast("Услуга обновлена");
+        } else {
+          await request("/services", { method: "POST", body: payload });
+          showToast("Услуга создана");
+        }
+        closeModal();
+        await loadAll();
+      } catch (error) {
+        modalError(error.message);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Мастера                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function renderMasters() {
+    view.innerHTML = `
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Фото</th><th>Мастер</th><th>Роль</th><th>Опыт</th><th>Порядок</th><th>Статус</th><th>Действия</th></tr></thead>
+            <tbody>
+              ${state.masters.length ? state.masters.map((master) => `
+                <tr>
+                  <td><img class="thumb" src="${esc(master.image || "/images/master-1.jpg")}" alt="" /></td>
+                  <td><span class="strong">${esc(master.name)}</span><div class="sub">${esc(master.slug)}</div></td>
+                  <td>${esc(master.role)}</td>
+                  <td>${esc(master.experience)}</td>
+                  <td>${master.sort}</td>
+                  <td>${master.isActive ? `<span class="status status--confirmed">Активен</span>` : `<span class="status status--off">Скрыт</span>`}</td>
+                  <td>
+                    <div class="row-actions">
+                      <button type="button" data-master-edit="${master.id}">Изменить</button>
+                      <button type="button" data-master-toggle="${master.id}">${master.isActive ? "Скрыть" : "Показать"}</button>
+                      <button type="button" data-master-delete="${master.id}" class="danger">Удалить</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("") : `<tr><td colspan="7"><div class="empty-state">Мастеров пока нет.</div></td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    $$("[data-master-edit]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const master = state.masters.find((item) => item.id === Number(button.dataset.masterEdit));
+        if (master) masterModal(master);
+      });
+    });
+    $$("[data-master-toggle]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const master = state.masters.find((item) => item.id === Number(button.dataset.masterToggle));
+        if (!master) return;
+        try {
+          await request(`/masters/${master.id}`, { method: "PATCH", body: { isActive: !master.isActive } });
+          showToast(master.isActive ? "Мастер скрыт" : "Мастер опубликован");
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+    $$("[data-master-delete]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const master = state.masters.find((item) => item.id === Number(button.dataset.masterDelete));
+        if (!master) return;
+        if (!window.confirm(`Удалить мастера ${master.name}?`)) return;
+        try {
+          await request(`/masters/${master.id}`, { method: "DELETE" });
+          showToast("Мастер удалён");
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+  }
+
+  function masterModal(master) {
+    const editing = Boolean(master);
+    openModal(editing ? "Изменить мастера" : "Новый мастер", `
+      <form class="modal-form" id="master-form">
+        <div class="form-grid">
+          <label class="field-label">Имя<input class="input" name="name" value="${esc(master ? master.name : "")}" required /></label>
+          <label class="field-label">Slug<input class="input" name="slug" value="${esc(master ? master.slug : "")}" placeholder="Можно оставить пустым" /></label>
+        </div>
+        <div class="form-grid form-grid--three">
+          <label class="field-label">Роль<input class="input" name="role" value="${esc(master ? master.role : "")}" /></label>
+          <label class="field-label">Опыт<input class="input" name="experience" value="${esc(master ? master.experience : "")}" placeholder="5 лет" /></label>
+          <label class="field-label">Порядок<input class="input" name="sort" type="number" value="${master ? master.sort : state.masters.length + 1}" /></label>
+        </div>
+        <label class="field-label">Фото<input class="input" name="image" value="${esc(master ? master.image : "/images/master-1.jpg")}" /></label>
+        <label class="field-label">Описание<textarea class="textarea" name="description">${esc(master ? master.description : "")}</textarea></label>
+        <label class="checkbox"><input type="checkbox" name="isActive" ${!master || master.isActive ? "checked" : ""} /> Показывать на сайте</label>
+        <div class="modal-actions">
+          <button class="btn" type="button" id="modal-cancel">Отмена</button>
+          <button class="btn btn--gold" type="submit">${editing ? "Сохранить" : "Создать"}</button>
+        </div>
+      </form>
+    `);
+    $("#modal-cancel").addEventListener("click", closeModal);
+    $("#master-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const payload = {
+        name: String(data.get("name") || ""),
+        slug: String(data.get("slug") || ""),
+        role: String(data.get("role") || ""),
+        experience: String(data.get("experience") || ""),
+        sort: Number(data.get("sort") || 0),
+        image: String(data.get("image") || ""),
+        description: String(data.get("description") || ""),
+        isActive: data.get("isActive") === "on",
+      };
+      try {
+        if (editing) {
+          await request(`/masters/${master.id}`, { method: "PATCH", body: payload });
+          showToast("Мастер обновлён");
+        } else {
+          await request("/masters", { method: "POST", body: payload });
+          showToast("Мастер создан");
+        }
+        closeModal();
+        await loadAll();
+      } catch (error) {
+        modalError(error.message);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Сообщения                                                          */
+  /* ------------------------------------------------------------------ */
+
+  function renderMessages() {
+    view.innerHTML = `
+      <div class="messages">
+        ${state.messages.length ? state.messages.map((message) => `
+          <article class="card message-card${message.isRead ? "" : " message-card--unread"}">
+            <div class="message-card__head">
+              <div>
+                <span class="message-card__name">${esc(message.name)}</span>
+                <span class="message-card__contact"> · ${esc(message.contact)}</span>
+              </div>
+              <span class="muted small">${formatDate((message.createdAt || "").slice(0, 10))}</span>
+            </div>
+            <p class="message-card__text">${esc(message.text)}</p>
+            <div class="message-card__foot">
+              <button class="btn btn--sm" type="button" data-message-read="${message.id}">${message.isRead ? "Пометить непрочитанным" : "Прочитано"}</button>
+              <button class="btn btn--sm btn--danger" type="button" data-message-delete="${message.id}">Удалить</button>
+              ${message.isRead ? "" : `<span class="status status--new">Новое</span>`}
+            </div>
+          </article>
+        `).join("") : `<div class="card empty-state">Сообщений пока нет.</div>`}
+      </div>
+    `;
+
+    $$("[data-message-read]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const message = state.messages.find((item) => item.id === Number(button.dataset.messageRead));
+        if (!message) return;
+        try {
+          await request(`/messages/${message.id}`, { method: "PATCH", body: { isRead: !message.isRead } });
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+    $$("[data-message-delete]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (!window.confirm("Удалить сообщение?")) return;
+        try {
+          await request(`/messages/${button.dataset.messageDelete}`, { method: "DELETE" });
+          showToast("Сообщение удалено");
+          await loadAll();
+        } catch (error) {
+          showToast(error.message, "error");
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Настройки                                                          */
+  /* ------------------------------------------------------------------ */
+
+  function renderSettings() {
+    view.innerHTML = `
+      <div class="card panel-section" style="max-width: 620px">
+        <div class="panel-section__head"><div><h2>Смена пароля администратора</h2><p>Логин: ${esc(state.admin ? state.admin.login : "admin")}</p></div></div>
+        <form class="modal-form" id="password-form">
+          <label class="field-label">Текущий пароль<input class="input" name="currentPassword" type="password" autocomplete="current-password" required /></label>
+          <div class="form-grid">
+            <label class="field-label">Новый пароль<input class="input" name="newPassword" type="password" autocomplete="new-password" required minlength="6" /></label>
+            <label class="field-label">Повторите<input class="input" name="confirm" type="password" autocomplete="new-password" required minlength="6" /></label>
+          </div>
+          <div class="modal-actions" style="justify-content:flex-start">
+            <button class="btn btn--gold" type="submit">Обновить пароль</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card panel-section" style="max-width: 620px">
+        <div class="panel-section__head"><div><h2>Сервис</h2><p>Полезные ссылки и состояние</p></div></div>
+        <div class="dashboard-list">
+          <div class="dashboard-item"><span>Сайт</span><a href="/" target="_blank" rel="noreferrer">Открыть главную ↗</a></div>
+          <div class="dashboard-item"><span>Страница записи</span><a href="/booking" target="_blank" rel="noreferrer">/booking ↗</a></div>
+          <div class="dashboard-item"><span>Аккаунт клиента</span><a href="/login" target="_blank" rel="noreferrer">/login ↗</a></div>
+          <div class="dashboard-item"><span>База</span><span class="muted">SQLite, server/data/choptop.db</span></div>
+          <div class="dashboard-item"><span>Демо-клиент</span><span class="muted">+7 (900) 123-45-67 / client123</span></div>
+        </div>
+        <p class="muted small" style="margin:14px 0 0">После изменения пароля старые сессии остаются активными до истечения срока. Для полного сброса перезапустите сервер с очисткой таблицы sessions.</p>
+      </div>
+    `;
+
+    $("#password-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const currentPassword = String(data.get("currentPassword") || "");
+      const newPassword = String(data.get("newPassword") || "");
+      const confirm = String(data.get("confirm") || "");
+      if (newPassword !== confirm) {
+        showToast("Новые пароли не совпадают", "error");
+        return;
+      }
+      try {
+        await request("/password", { method: "POST", body: { currentPassword, newPassword } });
+        event.currentTarget.reset();
+        showToast("Пароль обновлён");
+      } catch (error) {
+        showToast(error.message, "error");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Вход / выход / запуск                                              */
+  /* ------------------------------------------------------------------ */
+
+  $("#login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const errorBox = $("#login-error");
+    errorBox.textContent = "";
+    const form = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          login: String(form.get("login") || ""),
+          password: String(form.get("password") || ""),
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Неверный логин или пароль");
+      state.admin = data;
+      showApp();
+      await loadAll();
+    } catch (error) {
+      errorBox.textContent = error.message;
+    }
+  });
+
+  $("#logout").addEventListener("click", async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" });
+    } catch {}
+    showLogin();
+  });
+
+  $("#tabs").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-tab]");
+    if (!button) return;
+    state.tab = button.dataset.tab;
+    render();
+  });
+
+  $("#modal-close").addEventListener("click", closeModal);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.classList.contains("hidden")) closeModal();
+  });
+
+  async function boot() {
+    try {
+      const me = await fetch("/api/admin/me", { credentials: "same-origin" });
+      if (!me.ok) throw new Error("unauthorized");
+      state.admin = await me.json();
+      showApp();
+      await loadAll();
+    } catch {
+      showLogin();
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
